@@ -1,0 +1,51 @@
+package com.droiddesk.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "droiddesk")
+
+class SettingsRepository(context: Context) {
+
+    private val dataStore = context.settingsDataStore
+
+    val autoStartOnConnect: Flow<Boolean> = dataStore.data.map { it[AUTO_START] ?: true }
+    val startOnBoot: Flow<Boolean> = dataStore.data.map { it[START_ON_BOOT] ?: false }
+    val showClock: Flow<Boolean> = dataStore.data.map { it[SHOW_CLOCK] ?: true }
+    val wallpaperColor: Flow<String> = dataStore.data.map { it[WALLPAPER_COLOR] ?: DEFAULT_WALLPAPER }
+
+    suspend fun setAutoStartOnConnect(value: Boolean) {
+        dataStore.edit { it[AUTO_START] = value }
+    }
+
+    suspend fun setStartOnBoot(value: Boolean) {
+        dataStore.edit { it[START_ON_BOOT] = value }
+    }
+
+    suspend fun setShowClock(value: Boolean) {
+        dataStore.edit { it[SHOW_CLOCK] = value }
+    }
+
+    suspend fun setWallpaperColor(value: String) {
+        dataStore.edit { it[WALLPAPER_COLOR] = value }
+    }
+
+    suspend fun autoStartEnabled(): Boolean = autoStartOnConnect.first()
+    suspend fun startOnBootEnabled(): Boolean = startOnBoot.first()
+
+    companion object {
+        const val DEFAULT_WALLPAPER = "#1A237E"
+        private val AUTO_START = booleanPreferencesKey("auto_start_on_connect")
+        private val START_ON_BOOT = booleanPreferencesKey("start_on_boot")
+        private val SHOW_CLOCK = booleanPreferencesKey("show_clock")
+        private val WALLPAPER_COLOR = stringPreferencesKey("wallpaper_color")
+    }
+}
