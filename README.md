@@ -4,7 +4,10 @@ Samsung a DeX, Google a le mode bureau des Pixel récents… et les autres ? **D
 l'expérience « écran + clavier + souris = PC » à n'importe quel téléphone Android, **sans root**.
 
 Branchez un écran externe (USB-C DisplayPort Alt Mode, adaptateur HDMI, etc.), un clavier et une
-souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau complet** dessus :
+souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau complet** dessus.
+**Pas de moniteur ?** Deux autres modes : le bureau peut tourner **sur l'écran du téléphone**
+(bouton « Bureau sur cet écran »), et un **accès web depuis n'importe quel PC** du même Wi-Fi
+(bouton « Accès web ») pour consulter/téléverser vos fichiers et lancer des applis à distance :
 
 - 🖥️ fond d'écran plein écran sur le moniteur externe (l'écran du téléphone reste utilisable)
 - 🧭 **barre des tâches** flottante en bas : lanceur, fenêtres ouvertes, clic long = ramener / réduire / fermer
@@ -12,11 +15,14 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 - 🗂️ **lanceur d'applications** en grille avec recherche et tuiles arrondies (bouton en bas à gauche ou touche `Meta`), animé
 - 🌐 **navigateur léger intégré** (WebView) : barre d'adresse, précédent / suivant / recharger / accueil, barre de progression
 - 🧠 **mémoire de session** : les fenêtres ouvertes, leur position et leur ordre sont enregistrés automatiquement et **restaurés au prochain lancement du bureau**
+- 📁 **explorateur de fichiers intégré** au bureau (deuxième icône du lanceur) : photos, vidéos, musiques, téléchargements — ouvrez-les ou partagez-les d'un clic
+- 🌐 **accès web (PC sur le même Wi-Fi)** : serveur HTTP local protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session
+- 🎮 **Mode Jeux « DroidDesk Arcade »** (style SteamOS) : grand carrousel de cartes pour vos jeux (`ApplicationInfo.CATEGORY_GAME`), navigable **à la manette** (D-pad / stick = déplacer, A = jouer, B = quitter) ou au clavier/souris
 - ⌨️ raccourcis clavier : `Meta` = lanceur, `Alt+Tab` / `Meta+Tab` = changer de fenêtre, `Échap` = fermer le lanceur
 
 ## Téléchargement
 
-👉 APK signé prêt à installer (v0.2.0) : [apk/app-release-v0.2.0.apk](apk/app-release-v0.2.0.apk) — installable directement sur le téléphone (activez « sources inconnues »).
+👉 APK signé prêt à installer (v0.3.0) : [apk/app-release-v0.3.0.apk](apk/app-release-v0.3.0.apk) — installable directement sur le téléphone (activez « sources inconnues »). Ancienne version : [apk/app-release-v0.2.0.apk](apk/app-release-v0.2.0.apk).
 
 ## Prérequis
 
@@ -64,6 +70,11 @@ DesktopActivity         Le bureau, lancé SUR l'écran externe via setLaunchDisp
                         AppTask.finishAndRemoveTask), lanceur animé, fenêtres en cascade via
                         setLaunchBounds(), raccourcis clavier, restauration de session
 BrowserActivity         Navigateur léger intégré (WebView) ouvert en fenêtre sur l'écran externe
+FilesActivity           Explorateur de fichiers du téléphone (MediaStore), ouvert en fenêtre
+GameModeActivity        Mode Jeux style SteamOS : carrousel de jeux, navigation manette
+                        (onKeyDown D-pad/BUTTON_A/B + onGenericMotionEvent stick) ou clavier/souris
+WebServer               Serveur HTTP local (ServerSocket, token) : /api/files, /api/file,
+                        /api/upload, /api/apps, /api/launch, /api/status, /api/session + page web
 SessionRepository       DataStore : fenêtres ouvertes (package, position, ordre) par écran,
                         sauvegardées en continu et restaurées au lancement
 DesktopTileService      Tuile de réglages rapides pour activer/désactiver la surveillance
