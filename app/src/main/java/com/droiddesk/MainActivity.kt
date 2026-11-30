@@ -9,21 +9,29 @@ import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.view.Display
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.droiddesk.desktop.DesktopActivity
 import com.droiddesk.display.DisplayMonitor
+import com.droiddesk.gamemode.GameModeActivity
+import com.droiddesk.server.WebServer
 import com.droiddesk.service.DesktopService
 import com.droiddesk.settings.SettingsActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
     private lateinit var actionButton: Button
     private lateinit var serviceButton: Button
+    private lateinit var webToggleButton: Button
+    private lateinit var webUrlText: TextView
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -38,24 +46,23 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.status_text)
         actionButton = findViewById(R.id.action_button)
         serviceButton = findViewById(R.id.service_button)
+        webToggleButton = findViewById(R.id.web_toggle_button)
+        webUrlText = findViewById(R.id.web_url_text)
 
         actionButton.setOnClickListener { launchDesktopOnFirstDisplay() }
+        findViewById<Button>(R.id.local_desktop_button).setOnClickListener {
+            DesktopActivity.launch(this, Display.DEFAULT_DISPLAY)
+        }
+        findViewById<Button>(R.id.game_mode_button).setOnClickListener {
+            GameModeActivity.launch(this)
+        }
         serviceButton.setOnClickListener { toggleService() }
+        webToggleButton.setOnClickListener { toggleWebAccess() }
         findViewById<Button>(R.id.settings_button).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    REQUEST_NOTIFICATIONS
-                )
-            }
-        }
+        requestNeededPermissions()
 
         DesktopService.start(this)
     }
@@ -75,6 +82,24 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         unregisterReceiver(stateReceiver)
         super.onPause()
+    }
+
+    private fun requestNeededPermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            needed += Manifest.permission.POST_NOTIFICATIONS
+            needed += Manifest.permission.READ_MEDIA_IMAGES
+            needed += Manifest.permission.READ_MEDIA_VIDEO
+            needed += Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            needed += Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        val missing = needed.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQUEST_PERMISSIONS)
+        }
     }
 
     private fun refreshStatus() {
@@ -101,6 +126,14 @@ class MainActivity : AppCompatActivity() {
         } else {
             getString(R.string.service_start)
         }
+
+        if (WebServer.running) {
+            webToggleButton.text = getString(R.string.web_stop)
+            webUrlText.text = WebServer.url
+        } else {
+            webToggleButton.text = getString(R.string.web_start)
+            webUrlText.text = getString(R.string.web_disabled)
+        }
     }
 
     private fun launchDesktopOnFirstDisplay() {
@@ -118,7 +151,15 @@ class MainActivity : AppCompatActivity() {
         refreshStatus()
     }
 
+    private fun toggleWebAccess() {
+        DesktopService.setWebAccess(this, !WebServer.running)
+        lifecycleScope.launch {
+            delay(400)
+            refreshStatus()
+        }
+    }
+
     companion object {
-        private const val REQUEST_NOTIFICATIONS = 42
+        private const val REQUEST_PERMISSIONS = 42
     }
 }

@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.droiddesk.R
 import com.droiddesk.browser.BrowserActivity
 import com.droiddesk.display.DisplayMonitor
+import com.droiddesk.files.FilesActivity
 import com.droiddesk.model.AppInfo
 import com.droiddesk.model.TaskInfo
 import com.droiddesk.session.SessionRepository
@@ -221,13 +222,21 @@ class DesktopActivity : AppCompatActivity() {
     }
 
     private fun loadApps() {
-        val browserEntry = AppInfo(
-            label = getString(R.string.browser_name),
-            packageName = packageName,
-            icon = getDrawable(R.drawable.ic_browser)!!,
-            componentClass = BrowserActivity::class.java.name
+        val internalApps = listOf(
+            AppInfo(
+                label = getString(R.string.browser_name),
+                packageName = packageName,
+                icon = getDrawable(R.drawable.ic_browser)!!,
+                componentClass = BrowserActivity::class.java.name
+            ),
+            AppInfo(
+                label = getString(R.string.files_name),
+                packageName = packageName,
+                icon = getDrawable(R.drawable.ic_file)!!,
+                componentClass = FilesActivity::class.java.name
+            )
         )
-        apps = listOf(browserEntry) + AppList.launchableApps(this, excludePackage = packageName)
+        apps = internalApps + AppList.launchableApps(this, excludePackage = packageName)
         appAdapter.submit(apps)
     }
 
@@ -314,12 +323,10 @@ class DesktopActivity : AppCompatActivity() {
         val raw = am.appTasks.mapNotNull { appTask ->
             val info = appTask.taskInfo
             val component = info.baseActivity ?: return@mapNotNull null
-            if (component.packageName == packageName &&
-                component.className != BrowserActivity::class.java.name
-            ) {
+            if (component.className == DesktopActivity::class.java.name) {
                 return@mapNotNull null
             }
-            TaskInfo(info.taskId, labelFor(component), component.packageName, iconFor(component.packageName))
+            TaskInfo(info.taskId, labelFor(component), component.packageName, iconFor(component))
         }
         val ids = raw.map { it.taskId }.toSet()
         focusOrder.removeAll { it !in ids }
@@ -336,7 +343,11 @@ class DesktopActivity : AppCompatActivity() {
 
     private fun labelFor(component: android.content.ComponentName): String {
         return if (component.packageName == packageName) {
-            getString(R.string.browser_name)
+            when (component.className) {
+                BrowserActivity::class.java.name -> getString(R.string.browser_name)
+                FilesActivity::class.java.name -> getString(R.string.files_name)
+                else -> getString(R.string.app_name)
+            }
         } else {
             try {
                 packageManager.getApplicationLabel(
@@ -348,10 +359,17 @@ class DesktopActivity : AppCompatActivity() {
         }
     }
 
-    private fun iconFor(pkg: String): android.graphics.drawable.Drawable? {
+    private fun iconFor(component: android.content.ComponentName): android.graphics.drawable.Drawable? {
         return try {
-            if (pkg == packageName) getDrawable(R.drawable.ic_browser)
-            else packageManager.getApplicationIcon(pkg)
+            if (component.packageName == packageName) {
+                when (component.className) {
+                    BrowserActivity::class.java.name -> getDrawable(R.drawable.ic_browser)
+                    FilesActivity::class.java.name -> getDrawable(R.drawable.ic_file)
+                    else -> getDrawable(R.drawable.ic_desktop)
+                }
+            } else {
+                packageManager.getApplicationIcon(component.packageName)
+            }
         } catch (_: Exception) {
             null
         }
@@ -411,9 +429,7 @@ class DesktopActivity : AppCompatActivity() {
         return am.appTasks.mapNotNull { appTask ->
             val info = appTask.taskInfo
             val component = info.baseActivity ?: return@mapNotNull null
-            if (component.packageName == packageName &&
-                component.className != BrowserActivity::class.java.name
-            ) {
+            if (component.className == DesktopActivity::class.java.name) {
                 return@mapNotNull null
             }
             WindowState(

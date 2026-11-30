@@ -33,6 +33,22 @@
     <string name="task_minimize">Réduire</string>
     <string name="task_close">Fermer la fenêtre</string>
 
+    <string name="local_desktop">Bureau sur cet écran (sans moniteur)</string>
+    <string name="game_mode">Mode Jeux (manette)</string>
+    <string name="web_access">Accès web depuis un PC</string>
+    <string name="web_hint">Ouvrez cette adresse dans le navigateur d’un PC sur le même Wi-Fi (le token est requis) :</string>
+    <string name="web_start">Activer l’accès web</string>
+    <string name="web_stop">Désactiver l’accès web</string>
+    <string name="web_disabled">Accès web désactivé</string>
+
+    <string name="files_name">Fichiers</string>
+    <string name="files_share">Partager</string>
+    <string name="files_open_error">Aucune application pour ouvrir ce fichier</string>
+
+    <string name="game_mode_title">DroidDesk Arcade</string>
+    <string name="game_hint">D-pad / stick : naviguer · A : jouer · B : quitter</string>
+    <string name="game_play">JOUER</string>
+
     <string name="browser_name">Navigateur léger</string>
     <string name="browser_back">Précédent</string>
     <string name="browser_forward">Suivant</string>

@@ -42,6 +42,20 @@ class SessionRepository(context: Context) {
         }
     }
 
+    suspend fun loadAll(): Map<Int, List<WindowState>> {
+        val json = dataStore.data.first()[SESSION_JSON] ?: return emptyMap()
+        return try {
+            val root = JSONObject(json)
+            root.keys().asSequence().mapNotNull { key ->
+                val id = key.toIntOrNull() ?: return@mapNotNull null
+                val arr = root.optJSONObject(key)?.optJSONArray("windows") ?: return@mapNotNull null
+                id to (0 until arr.length()).map { WindowState.fromJson(arr.getJSONObject(it)) }
+            }.toMap()
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
     suspend fun clear() {
         dataStore.edit { it.remove(SESSION_JSON) }
     }

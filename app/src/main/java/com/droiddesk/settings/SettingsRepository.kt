@@ -22,6 +22,8 @@ class SettingsRepository(context: Context) {
     val showClock: Flow<Boolean> = dataStore.data.map { it[SHOW_CLOCK] ?: true }
     val wallpaperColor: Flow<String> = dataStore.data.map { it[WALLPAPER_COLOR] ?: DEFAULT_WALLPAPER }
     val restoreSession: Flow<Boolean> = dataStore.data.map { it[RESTORE_SESSION] ?: true }
+    val webAccess: Flow<Boolean> = dataStore.data.map { it[WEB_ACCESS] ?: false }
+    val webToken: Flow<String> = dataStore.data.map { it[WEB_TOKEN] ?: "" }
 
     suspend fun setAutoStartOnConnect(value: Boolean) {
         dataStore.edit { it[AUTO_START] = value }
@@ -43,6 +45,18 @@ class SettingsRepository(context: Context) {
         dataStore.edit { it[RESTORE_SESSION] = value }
     }
 
+    suspend fun setWebAccess(value: Boolean) {
+        dataStore.edit { it[WEB_ACCESS] = value }
+    }
+
+    suspend fun ensureWebToken(): String {
+        val current = webToken.first()
+        if (current.isNotEmpty()) return current
+        val token = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16)
+        dataStore.edit { it[WEB_TOKEN] = token }
+        return token
+    }
+
     suspend fun autoStartEnabled(): Boolean = autoStartOnConnect.first()
     suspend fun startOnBootEnabled(): Boolean = startOnBoot.first()
     suspend fun restoreSessionEnabled(): Boolean = restoreSession.first()
@@ -54,5 +68,7 @@ class SettingsRepository(context: Context) {
         private val SHOW_CLOCK = booleanPreferencesKey("show_clock")
         private val WALLPAPER_COLOR = stringPreferencesKey("wallpaper_color")
         private val RESTORE_SESSION = booleanPreferencesKey("restore_session")
+        private val WEB_ACCESS = booleanPreferencesKey("web_access")
+        private val WEB_TOKEN = stringPreferencesKey("web_token")
     }
 }

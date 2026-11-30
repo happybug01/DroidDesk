@@ -15,7 +15,11 @@ import com.droiddesk.MainActivity
 import com.droiddesk.R
 import com.droiddesk.desktop.DesktopActivity
 import com.droiddesk.display.DisplayMonitor
+import com.droiddesk.server.WebServer
 import com.droiddesk.settings.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class DesktopService : LifecycleService() {
@@ -38,6 +42,10 @@ class DesktopService : LifecycleService() {
             for (display in DisplayMonitor.presentationDisplays(displayManager)) {
                 onExternalDisplayAdded(display.displayId)
             }
+            val settings = SettingsRepository(this@DesktopService)
+            if (settings.webAccess.first()) {
+                WebServer.start(this@DesktopService, settings.ensureWebToken())
+            }
         }
     }
 
@@ -52,6 +60,7 @@ class DesktopService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        WebServer.stop()
         displayListener?.let { displayManager.unregisterDisplayListener(it) }
         displayListener = null
         super.onDestroy()
@@ -110,6 +119,19 @@ class DesktopService : LifecycleService() {
 
         fun stop(context: Context) {
             context.stopService(Intent(context, DesktopService::class.java))
+        }
+
+        fun setWebAccess(context: Context, enabled: Boolean) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val settings = SettingsRepository(context)
+                settings.setWebAccess(enabled)
+                if (enabled) {
+                    WebServer.start(context.applicationContext, settings.ensureWebToken())
+                } else {
+                    WebServer.stop()
+                }
+                context.sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(context.packageName))
+            }
         }
 
         fun isRunning(context: Context): Boolean {
