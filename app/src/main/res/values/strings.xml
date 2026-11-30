@@ -49,6 +49,20 @@
     <string name="game_hint">D-pad / stick : naviguer · A : jouer · B : quitter</string>
     <string name="game_play">JOUER</string>
 
+    <string name="version_installed">Version installée : %1$s</string>
+    <string name="update_title">Mises à jour</string>
+    <string name="update_check">Vérifier les mises à jour</string>
+    <string name="update_checking">Vérification des mises à jour…</string>
+    <string name="update_check_failed">Vérification impossible (hors ligne ?) — réessayez</string>
+    <string name="update_available">Mise à jour disponible : v%1$s ✨</string>
+    <string name="update_up_to_date">Application à jour ✓</string>
+    <string name="update_install">Télécharger et installer</string>
+    <string name="update_downloading">Téléchargement de l’APK… %1$d %%</string>
+    <string name="update_ready">APK téléchargé — installation lancée</string>
+    <string name="update_failed">Échec du téléchargement — réessayez</string>
+    <string name="settings_section_desktop">Bureau</string>
+    <string name="settings_section_general">Général</string>
+
     <string name="browser_name">Navigateur léger</string>
     <string name="browser_back">Précédent</string>
     <string name="browser_forward">Suivant</string>

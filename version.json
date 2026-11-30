@@ -1,0 +1,6 @@
+{
+  "versionName": "0.4.0",
+  "versionCode": 4,
+  "apk": "https://github.com/happybug01/DroidDesk/raw/main/apk/app-release-v0.4.0.apk",
+  "notes": "v0.4.0 : interface retravaillee (header, cartes, icones) + mise a jour en un bouton (verification auto, telechargement auto de l'APK uniquement si version plus recente, installateur systeme)"
+}

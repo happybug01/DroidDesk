@@ -18,11 +18,15 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 - 📁 **explorateur de fichiers intégré** au bureau (deuxième icône du lanceur) : photos, vidéos, musiques, téléchargements — ouvrez-les ou partagez-les d'un clic
 - 🌐 **accès web (PC sur le même Wi-Fi)** : serveur HTTP local protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session
 - 🎮 **Mode Jeux « DroidDesk Arcade »** (style SteamOS) : grand carrousel de cartes pour vos jeux (`ApplicationInfo.CATEGORY_GAME`), navigable **à la manette** (D-pad / stick = déplacer, A = jouer, B = quitter) ou au clavier/souris
+- ✨ **Interface retravaillée (v0.4)** : en-tête dégradé avec logo et version, cartes arrondies, boutons icônes, barre des tâches avec liseré, panneau d'accueil en carte, sections dans les réglages
+- 🔄 **Mise à jour en un bouton (v0.4)** : l'app vérifie automatiquement `version.json` sur GitHub au démarrage ; si une version plus récente existe, un bouton **Télécharger et installer** télécharge uniquement le nouvel APK (avec progression) puis ouvre l'installateur système — aucun téléchargement si déjà à jour
 - ⌨️ raccourcis clavier : `Meta` = lanceur, `Alt+Tab` / `Meta+Tab` = changer de fenêtre, `Échap` = fermer le lanceur
 
 ## Téléchargement
 
-👉 APK signé prêt à installer (v0.3.0) : [apk/app-release-v0.3.0.apk](apk/app-release-v0.3.0.apk) — installable directement sur le téléphone (activez « sources inconnues »). Ancienne version : [apk/app-release-v0.2.0.apk](apk/app-release-v0.2.0.apk).
+👉 APK signé prêt à installer (v0.4.0) : [apk/app-release-v0.4.0.apk](apk/app-release-v0.4.0.apk) — installable directement sur le téléphone (activez « sources inconnues »). Anciennes versions : [v0.3.0](apk/app-release-v0.3.0.apk), [v0.2.0](apk/app-release-v0.2.0.apk).
+
+La mise à jour peut aussi se faire **depuis l'app** : bouton « Vérifier les mises à jour » (vérification auto au lancement), téléchargement automatique du nouvel APK si besoin, puis installateur système.
 
 ## Prérequis
 
