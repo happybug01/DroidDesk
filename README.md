@@ -16,7 +16,7 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 
 ## Téléchargement
 
-👉 APK signé prêt à installer : [Releases GitHub](https://github.com/happybug01/DroidDesk/releases) (ex. `app-release.apk`, v0.2.0).
+👉 APK signé prêt à installer (v0.2.0) : [apk/app-release-v0.2.0.apk](apk/app-release-v0.2.0.apk) — installable directement sur le téléphone (activez « sources inconnues »).
 
 ## Prérequis
 
