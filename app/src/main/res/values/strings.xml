@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DroidDesk</string>
+    <string name="channel_desktop">Session bureau externe</string>
+    <string name="notification_title">DroidDesk actif</string>
+    <string name="notification_text">Surveillance des écrans externes en cours…</string>
+    <string name="notification_stop">Arrêter</string>
+    <string name="tile_desktop">Bureau externe</string>
+
+    <string name="status_no_display">Aucun écran externe détecté. Branchez un écran en USB-C (DisplayPort Alt Mode) ou HDMI, avec clavier et souris.</string>
+    <string name="status_display_detected">Écran détecté : %1$s</string>
+    <string name="action_launch_desktop">Lancer le bureau</string>
+    <string name="action_waiting">En attente d’un écran…</string>
+    <string name="service_start">Activer la surveillance</string>
+    <string name="service_stop">Désactiver la surveillance</string>
+    <string name="main_info">DroidDesk transforme n’importe quel écran externe Android en vrai bureau : barre des tâches, lanceur d’applications, navigateur léger et fenêtres redimensionnables. Aucun root requis.</string>
+
+    <string name="settings_title">Réglages</string>
+    <string name="settings_auto_start">Lancer le bureau automatiquement à la connexion d’un écran</string>
+    <string name="settings_boot">Démarrer la surveillance au boot</string>
+    <string name="settings_clock">Afficher l’horloge</string>
+    <string name="settings_restore_session">Restaurer la session du bureau (fenêtres ouvertes, positions) au lancement</string>
+    <string name="settings_clear_session">Effacer la session enregistrée</string>
+    <string name="session_cleared">Session effacée</string>
+    <string name="settings_wallpaper">Couleur du fond d’écran du bureau</string>
+
+    <string name="desktop_hint_title">Bienvenue sur DroidDesk</string>
+    <string name="desktop_hint_sub">Ouvrez le lanceur (bouton en bas à gauche ou touche Meta)\npour lancer vos applications en fenêtres.</string>
+    <string name="desktop_search_hint">Rechercher une application…</string>
+    <string name="desktop_apps">Applications</string>
+    <string name="drawer_title">Applications</string>
+    <string name="task_bring_front">Ramener au premier plan</string>
+    <string name="task_minimize">Réduire</string>
+    <string name="task_close">Fermer la fenêtre</string>
+
+    <string name="local_desktop">Bureau sur cet écran (sans moniteur)</string>
+    <string name="game_mode">Mode Jeux (manette)</string>
+    <string name="web_access">Accès web depuis un PC</string>
+    <string name="web_hint">Ouvrez cette adresse dans le navigateur d’un PC sur le même Wi-Fi (le token est requis) :</string>
+    <string name="web_start">Activer l’accès web</string>
+    <string name="web_stop">Désactiver l’accès web</string>
+    <string name="web_disabled">Accès web désactivé</string>
+
+    <string name="files_name">Fichiers</string>
+    <string name="files_share">Partager</string>
+    <string name="files_open_error">Aucune application pour ouvrir ce fichier</string>
+
+    <string name="game_mode_title">DroidDesk Arcade</string>
+    <string name="game_hint">D-pad / stick : naviguer · A : jouer · B : quitter</string>
+    <string name="game_play">JOUER</string>
+
+    <string name="browser_name">Navigateur léger</string>
+    <string name="browser_back">Précédent</string>
+    <string name="browser_forward">Suivant</string>
+    <string name="browser_reload">Recharger</string>
+    <string name="browser_home">Accueil</string>
+    <string name="url_hint">Adresse web…</string>
+</resources>
