@@ -42,6 +42,22 @@
             android:text="@string/settings_clock"
             android:textColor="@color/text_primary" />
 
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switch_restore_session"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_restore_session"
+            android:textColor="@color/text_primary" />
+
+        <Button
+            android:id="@+id/clear_session"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_clear_session" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

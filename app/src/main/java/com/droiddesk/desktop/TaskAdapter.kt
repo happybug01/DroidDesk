@@ -10,7 +10,8 @@ import com.droiddesk.R
 import com.droiddesk.model.TaskInfo
 
 class TaskAdapter(
-    private val onClick: (TaskInfo) -> Unit
+    private val onClick: (TaskInfo) -> Unit,
+    private val onLongClick: (View, TaskInfo) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.ViewHolder>() {
 
     private var items: List<TaskInfo> = emptyList()
@@ -25,6 +26,15 @@ class TaskAdapter(
             view.setOnClickListener {
                 val position = bindingAdapterPosition
                 if (position != RecyclerView.NO_POSITION) onClick(items[position])
+            }
+            view.setOnLongClickListener {
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    onLongClick(view, items[position])
+                    true
+                } else {
+                    false
+                }
             }
         }
     }

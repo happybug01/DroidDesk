@@ -13,15 +13,30 @@
     <string name="action_waiting">En attente d’un écran…</string>
     <string name="service_start">Activer la surveillance</string>
     <string name="service_stop">Désactiver la surveillance</string>
-    <string name="main_info">DroidDesk transforme n’importe quel écran externe Android en vrai bureau : barre des tâches, lanceur d’applications et fenêtres redimensionnables. Aucun root requis.</string>
+    <string name="main_info">DroidDesk transforme n’importe quel écran externe Android en vrai bureau : barre des tâches, lanceur d’applications, navigateur léger et fenêtres redimensionnables. Aucun root requis.</string>
 
     <string name="settings_title">Réglages</string>
     <string name="settings_auto_start">Lancer le bureau automatiquement à la connexion d’un écran</string>
     <string name="settings_boot">Démarrer la surveillance au boot</string>
-    <string name="settings_clock">Afficher l’horloge dans la barre des tâches</string>
+    <string name="settings_clock">Afficher l’horloge</string>
+    <string name="settings_restore_session">Restaurer la session du bureau (fenêtres ouvertes, positions) au lancement</string>
+    <string name="settings_clear_session">Effacer la session enregistrée</string>
+    <string name="session_cleared">Session effacée</string>
     <string name="settings_wallpaper">Couleur du fond d’écran du bureau</string>
 
-    <string name="desktop_hint">Bienvenue sur DroidDesk\nOuvrez le lanceur (bouton en bas à gauche ou touche Meta) pour lancer vos applications.</string>
+    <string name="desktop_hint_title">Bienvenue sur DroidDesk</string>
+    <string name="desktop_hint_sub">Ouvrez le lanceur (bouton en bas à gauche ou touche Meta)\npour lancer vos applications en fenêtres.</string>
     <string name="desktop_search_hint">Rechercher une application…</string>
     <string name="desktop_apps">Applications</string>
+    <string name="drawer_title">Applications</string>
+    <string name="task_bring_front">Ramener au premier plan</string>
+    <string name="task_minimize">Réduire</string>
+    <string name="task_close">Fermer la fenêtre</string>
+
+    <string name="browser_name">Navigateur léger</string>
+    <string name="browser_back">Précédent</string>
+    <string name="browser_forward">Suivant</string>
+    <string name="browser_reload">Recharger</string>
+    <string name="browser_home">Accueil</string>
+    <string name="url_hint">Adresse web…</string>
 </resources>

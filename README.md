@@ -7,10 +7,16 @@ Branchez un écran externe (USB-C DisplayPort Alt Mode, adaptateur HDMI, etc.), 
 souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau complet** dessus :
 
 - 🖥️ fond d'écran plein écran sur le moniteur externe (l'écran du téléphone reste utilisable)
-- 🧭 **barre des tâches** en bas : lanceur d'applications, fenêtres ouvertes, horloge
-- 🗂️ **lanceur d'applications** en grille avec recherche (bouton en bas à gauche ou touche `Meta`)
-- 🪟 **fenêtres flottantes redimensionnables** en cascade (freeform) pour les applis lancées
+- 🧭 **barre des tâches** flottante en bas : lanceur, fenêtres ouvertes, clic long = ramener / réduire / fermer
+- 🪟 **plusieurs fenêtres ouvertes en même temps**, en cascade, redimensionnables et déplaçables (freeform)
+- 🗂️ **lanceur d'applications** en grille avec recherche et tuiles arrondies (bouton en bas à gauche ou touche `Meta`), animé
+- 🌐 **navigateur léger intégré** (WebView) : barre d'adresse, précédent / suivant / recharger / accueil, barre de progression
+- 🧠 **mémoire de session** : les fenêtres ouvertes, leur position et leur ordre sont enregistrés automatiquement et **restaurés au prochain lancement du bureau**
 - ⌨️ raccourcis clavier : `Meta` = lanceur, `Alt+Tab` / `Meta+Tab` = changer de fenêtre, `Échap` = fermer le lanceur
+
+## Téléchargement
+
+👉 APK signé prêt à installer : [Releases GitHub](https://github.com/happybug01/DroidDesk/releases) (ex. `app-release.apk`, v0.2.0).
 
 ## Prérequis
 
@@ -22,19 +28,30 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 Aucune permission spéciale, aucun root : DroidDesk n'utilise que des API publiques Android
 (`DisplayManager`, `ActivityOptions.setLaunchDisplayId()`, fenêtres freeform sur écran secondaire).
 
-## Installation
+## Compilation depuis les sources
 
-Ouvrez le projet dans **Android Studio** (ou `./gradlew assembleDebug` avec un JDK 17 et le SDK
-Android 35 installé ; si `gradle/wrapper/gradle-wrapper.jar` est absent, lancez une fois
-`gradle wrapper` avec une installation Gradle locale). Générez l'APK et installez-le.
+Ouvrez le projet dans **Android Studio**, ou en ligne de commande avec un JDK 17 + SDK Android 35 :
+
+```bash
+./gradlew :app:assembleRelease   # APK signé si DROIDDESK_KEYSTORE + mots de passe sont définis
+./gradlew :app:assembleDebug     # APK de debug (signé avec la clé debug)
+```
+
+(Si `gradle/wrapper/gradle-wrapper.jar` est absent, lancez une fois `gradle wrapper` avec une
+installation Gradle locale.)
 
 ## Utilisation
 
-1. Ouvrez DroidDesk sur le téléphone et activez la surveillance (bouton dédié, tuile de
-   réglages rapides, ou automatiquement au lancement de l'app).
+1. Installez l'APK, ouvrez DroidDesk et activez la surveillance (bouton dédié, tuile de réglages
+   rapides, ou automatiquement au lancement de l'app).
 2. Branchez l'écran externe → le bureau se lance tout seul (désactivable dans les réglages).
 3. Ouvrez le lanceur et cliquez sur une application : elle s'ouvre en fenêtre sur l'écran externe.
-4. Débranchez l'écran → la session bureau se ferme proprement.
+   Plusieurs applis peuvent être ouvertes en même temps ; la barre des tâches permet de passer de
+   l'une à l'autre (`Alt+Tab` aussi).
+4. **Mémoire** : débranchez l'écran, rebranchez-le plus tard (même téléphone, même écran) → vos
+   fenêtres se rouvrent à leur place. Réglage « Restaurer la session » + bouton « Effacer la
+   session enregistrée » dans les réglages.
+5. Le navigateur léger est la première icône du lanceur.
 
 ## Architecture
 
@@ -42,23 +59,17 @@ Android 35 installé ; si `gradle/wrapper/gradle-wrapper.jar` est absent, lancez
 MainActivity            UI téléphone : statut écran, lancer le bureau, réglages
 DesktopService          Service foreground qui écoute DisplayManager (DisplayListener)
                         et lance le bureau dès qu'un écran de présentation est branché
-DesktopActivity         Le bureau lui-même, lancé SUR l'écran externe via
-                        ActivityOptions.setLaunchDisplayId() :
-                        barre des tâches (tâches en cours via ActivityManager.getAppTasks()),
-                        lanceur (grille + recherche), raccourcis clavier,
-                        fenêtres en cascade via ActivityOptions.setLaunchBounds()
+DesktopActivity         Le bureau, lancé SUR l'écran externe via setLaunchDisplayId() :
+                        barre des tâches (ActivityManager.getAppTasks / moveTaskToFront /
+                        AppTask.finishAndRemoveTask), lanceur animé, fenêtres en cascade via
+                        setLaunchBounds(), raccourcis clavier, restauration de session
+BrowserActivity         Navigateur léger intégré (WebView) ouvert en fenêtre sur l'écran externe
+SessionRepository       DataStore : fenêtres ouvertes (package, position, ordre) par écran,
+                        sauvegardées en continu et restaurées au lancement
 DesktopTileService      Tuile de réglages rapides pour activer/désactiver la surveillance
 BootReceiver            Relance la surveillance au boot (optionnel)
-SettingsRepository      DataStore : auto-start, boot, horloge, couleur du fond d'écran
+SettingsRepository      DataStore : auto-start, boot, horloge, restauration de session, fond d'écran
 ```
-
-Points clés :
-
-- `DisplayManager.getDisplays(DISPLAY_CATEGORY_PRESENTATION)` détecte les écrans externes.
-- `ActivityOptions.makeBasic().setLaunchDisplayId(id)` + `setLaunchBounds(rect)` ouvre une appli
-  en fenêtre redimensionnable sur l'écran externe.
-- `ActivityManager.getAppTasks()` + `moveTaskToFront()` alimentent la barre des tâches et le
-  `Alt+Tab`.
 
 ## Limites connues (sans root)
 
@@ -74,7 +85,7 @@ Points clés :
 - [ ] Intégration **Shizuku** pour exécuter des commandes `wm`/`am` système (fenêtrege bureau global)
 - [ ] Épinglage d'applis favorites dans la barre des tâches
 - [ ] Prise en charge de plusieurs écrans externes simultanés (un bureau par écran)
-- [ ] Widgets et barre de menus par fenêtre
+- [ ] Onglets dans le navigateur intégré, favoris
 - [ ] Mode sans fil (Chromecast / Miracast) en complément du filaire
 
 ## Licence

@@ -1,9 +1,9 @@
 package com.droiddesk.service
 
-import android.service.quicksettings.QuickSettingsService
 import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
 
-class DesktopTileService : QuickSettingsService() {
+class DesktopTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()

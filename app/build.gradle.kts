@@ -11,13 +11,27 @@ android {
         applicationId = "com.droiddesk"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    signingConfigs {
+        if (System.getenv("DROIDDESK_KEYSTORE") != null) {
+            create("release") {
+                storeFile = file(System.getenv("DROIDDESK_KEYSTORE"))
+                storePassword = System.getenv("DROIDDESK_STORE_PASSWORD")
+                keyAlias = System.getenv("DROIDDESK_KEY_ALIAS")
+                keyPassword = System.getenv("DROIDDESK_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (System.getenv("DROIDDESK_KEYSTORE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

@@ -21,6 +21,7 @@ class SettingsRepository(context: Context) {
     val startOnBoot: Flow<Boolean> = dataStore.data.map { it[START_ON_BOOT] ?: false }
     val showClock: Flow<Boolean> = dataStore.data.map { it[SHOW_CLOCK] ?: true }
     val wallpaperColor: Flow<String> = dataStore.data.map { it[WALLPAPER_COLOR] ?: DEFAULT_WALLPAPER }
+    val restoreSession: Flow<Boolean> = dataStore.data.map { it[RESTORE_SESSION] ?: true }
 
     suspend fun setAutoStartOnConnect(value: Boolean) {
         dataStore.edit { it[AUTO_START] = value }
@@ -38,8 +39,13 @@ class SettingsRepository(context: Context) {
         dataStore.edit { it[WALLPAPER_COLOR] = value }
     }
 
+    suspend fun setRestoreSession(value: Boolean) {
+        dataStore.edit { it[RESTORE_SESSION] = value }
+    }
+
     suspend fun autoStartEnabled(): Boolean = autoStartOnConnect.first()
     suspend fun startOnBootEnabled(): Boolean = startOnBoot.first()
+    suspend fun restoreSessionEnabled(): Boolean = restoreSession.first()
 
     companion object {
         const val DEFAULT_WALLPAPER = "#1A237E"
@@ -47,5 +53,6 @@ class SettingsRepository(context: Context) {
         private val START_ON_BOOT = booleanPreferencesKey("start_on_boot")
         private val SHOW_CLOCK = booleanPreferencesKey("show_clock")
         private val WALLPAPER_COLOR = stringPreferencesKey("wallpaper_color")
+        private val RESTORE_SESSION = booleanPreferencesKey("restore_session")
     }
 }
