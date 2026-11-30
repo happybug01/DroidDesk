@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.droiddesk.desktop.DesktopActivity
 import com.droiddesk.display.DisplayMonitor
@@ -22,8 +23,10 @@ import com.droiddesk.gamemode.GameModeActivity
 import com.droiddesk.server.WebServer
 import com.droiddesk.service.DesktopService
 import com.droiddesk.settings.SettingsActivity
+import com.droiddesk.util.UpdateChecker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,6 +35,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var serviceButton: Button
     private lateinit var webToggleButton: Button
     private lateinit var webUrlText: TextView
+    private lateinit var versionText: TextView
+    private lateinit var updateStatusText: TextView
+    private lateinit var updateButton: Button
+
+    private var latestRelease: UpdateChecker.Release? = null
+    private var downloading = false
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -48,6 +57,11 @@ class MainActivity : AppCompatActivity() {
         serviceButton = findViewById(R.id.service_button)
         webToggleButton = findViewById(R.id.web_toggle_button)
         webUrlText = findViewById(R.id.web_url_text)
+        versionText = findViewById(R.id.version_text)
+        updateStatusText = findViewById(R.id.update_status_text)
+        updateButton = findViewById(R.id.update_button)
+
+        versionText.text = getString(R.string.version_installed, UpdateChecker.currentVersionName(this))
 
         actionButton.setOnClickListener { launchDesktopOnFirstDisplay() }
         findViewById<Button>(R.id.local_desktop_button).setOnClickListener {
@@ -61,10 +75,19 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.settings_button).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        updateButton.setOnClickListener {
+            val rel = latestRelease
+            if (rel != null && rel.versionCode > UpdateChecker.currentVersionCode(this)) {
+                downloadAndInstall(rel)
+            } else {
+                checkForUpdates()
+            }
+        }
 
         requestNeededPermissions()
 
         DesktopService.start(this)
+        checkForUpdates()
     }
 
     override fun onResume() {
@@ -85,7 +108,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestNeededPermissions() {
-        val needed = mutableListOf<String>()
+        val needed = mutableListOf(Manifest.permission.REQUEST_INSTALL_PACKAGES)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             needed += Manifest.permission.POST_NOTIFICATIONS
             needed += Manifest.permission.READ_MEDIA_IMAGES
@@ -99,6 +122,61 @@ class MainActivity : AppCompatActivity() {
         }
         if (missing.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQUEST_PERMISSIONS)
+        }
+    }
+
+    private fun checkForUpdates() {
+        updateStatusText.text = getString(R.string.update_checking)
+        updateButton.isEnabled = false
+        lifecycleScope.launch {
+            val rel = UpdateChecker.fetchLatest()
+            updateButton.isEnabled = true
+            latestRelease = rel
+            if (rel == null) {
+                updateStatusText.text = getString(R.string.update_check_failed)
+                updateButton.text = getString(R.string.update_check)
+            } else if (rel.versionCode > UpdateChecker.currentVersionCode(this@MainActivity)) {
+                updateStatusText.text = getString(R.string.update_available, rel.versionName)
+                updateButton.text = getString(R.string.update_install)
+            } else {
+                updateStatusText.text = getString(R.string.update_up_to_date)
+                updateButton.text = getString(R.string.update_check)
+            }
+        }
+    }
+
+    private fun downloadAndInstall(rel: UpdateChecker.Release) {
+        if (downloading) return
+        downloading = true
+        updateButton.isEnabled = false
+        val dest = File(cacheDir, "droiddesk-update-${rel.versionCode}.apk")
+        lifecycleScope.launch {
+            updateStatusText.text = getString(R.string.update_downloading, 0)
+            val ok = UpdateChecker.downloadApk(rel.apkUrl, dest) { pct ->
+                updateStatusText.text = getString(R.string.update_downloading, pct)
+            }
+            downloading = false
+            updateButton.isEnabled = true
+            if (ok) {
+                updateStatusText.text = getString(R.string.update_ready)
+                installApk(dest)
+            } else {
+                updateStatusText.text = getString(R.string.update_failed)
+                dest.delete()
+            }
+        }
+    }
+
+    private fun installApk(file: File) {
+        try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            updateStatusText.text = getString(R.string.update_failed)
         }
     }
 
