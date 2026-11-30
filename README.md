@@ -82,6 +82,27 @@ BootReceiver            Relance la surveillance au boot (optionnel)
 SettingsRepository      DataStore : auto-start, boot, horloge, restauration de session, fond d'écran
 ```
 
+## Pourquoi pas sur iPhone ? (comparaison avec XeOS)
+
+On a évalué l'option iPhone : l'app **XeOS** ([externaldisplayiphone.com](https://externaldisplayiphone.com),
+App Store `id6758286241`) propose la même idée — un « bureau » sur écran externe — mais **c'est payant**
+(essai 7 jours, puis 4,99 $/semaine, 14,99 $/an ou ~30 $ à vie) et surtout **iOS bloque tout au niveau du
+sandbox** : les « fenêtres » de XeOS sont limitées à son propre navigateur / applis web / outils internes,
+les vraies applis iOS ne peuvent pas y apparaître (sa propre FAQ le reconnaît). C'est donc **plus compliqué
+et moins puissant**.
+
+| | DroidDesk (Android, ce projet) | XeOS (iPhone) |
+|---|---|---|
+| Prix | **Gratuit, open-source (MIT)** | Payant (abonnement ou ~30 $ à vie) |
+| Fenêtres | **Vraies fenêtres d'applis** (freeform, API publiques) | Coquille interne à l'app (navigateur + web apps) |
+| Multi-fenêtres | Oui, système | Oui, mais uniquement dans XeOS |
+| Fichiers | Vrais fichiers du téléphone (MediaStore) | Limité au bac à sable de l'app |
+| Bureau sans écran / PC faible | Oui (écran du téléphone + accès web LAN) | Navigateur web uniquement |
+| Mode jeux manette | Oui (DroidDesk Arcade) | Cloud gaming web uniquement |
+
+Sur iPhone, le complément utile reste notre app compagnon **DroidDesk Remote** (`ios/`) pour piloter le
+bureau Android depuis l'iPhone.
+
 ## Limites connues (sans root)
 
 - Le bureau gère les fenêtres **lancées depuis DroidDesk** ; les applis déjà ouvertes sur le
