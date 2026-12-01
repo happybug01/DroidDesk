@@ -40,7 +40,7 @@
     <string name="web_start">Activer l’accès web</string>
     <string name="web_stop">Désactiver l’accès web</string>
     <string name="web_disabled">Accès web désactivé</string>
-    <string name="web_troubleshoot">Astuce : l’adresse courte http://droiddesk.local:8080/?t=CODE fonctionne nativement sur Mac, iPhone et Android. Sur PC Windows, utilisez l’adresse IP affichée (Bonjour requis pour droiddesk.local). Si le PC ne voit rien : même Wi-Fi, couper le VPN des deux côtés, désactiver « isolation client / AP isolation » sur le routeur, et autoriser le port 8080 dans le pare-feu.</string>
+    <string name="web_troubleshoot">Liens courts : https://droiddesk.local:8443/?t=CODE (HTTPS — au 1er accès le navigateur affiche un avertissement de certificat auto-signé : « Avancé → Continuer », c’est normal) ou http://droiddesk.local:8080/?t=CODE en secours. droiddesk.local fonctionne nativement sur Mac, iPhone et Android ; sur Windows utilisez l’IP affichée. Si le PC ne voit rien : même Wi-Fi, couper le VPN, désactiver « isolation client / AP isolation » sur le routeur, autoriser les ports 8443/8080 dans le pare-feu.</string>
 
     <string name="files_name">Fichiers</string>
     <string name="files_share">Partager</string>

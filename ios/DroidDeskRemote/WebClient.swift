@@ -3,6 +3,7 @@ import Combine
 
 struct StatusResponse: Codable {
     let url: String
+    let urls: [String]?
     let displays: [String]
     let sessionCount: Int
 }
@@ -22,10 +23,24 @@ struct FileEntry: Codable, Identifiable {
     var id: String { uri }
 }
 
+final class TrustDelegate: NSObject, URLSessionDelegate {
+    func urlSession(
+        _ session: URLSession,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        completionHandler(.useCredential, URLCredential(trust: trust))
+    }
+}
+
 @MainActor
 final class WebClient: ObservableObject {
     @Published var host: String = UserDefaults.standard.string(forKey: "host") ?? ""
-    @Published var port: String = UserDefaults.standard.string(forKey: "port") ?? "8080"
     @Published var token: String = UserDefaults.standard.string(forKey: "token") ?? ""
     @Published var connected = false
     @Published var statusText = ""
@@ -33,41 +48,50 @@ final class WebClient: ObservableObject {
     @Published var files: [FileEntry] = []
     @Published var message = ""
 
-    private var base: String {
-        "http://\(host.trimmingCharacters(in: .whitespaces)):\(port.trimmingCharacters(in: .whitespaces))"
-    }
+    private let session = URLSession(configuration: .default, delegate: TrustDelegate(), delegateQueue: nil)
+    private var base = ""
 
     private func save() {
         UserDefaults.standard.set(host, forKey: "host")
-        UserDefaults.standard.set(port, forKey: "port")
         UserDefaults.standard.set(token, forKey: "token")
     }
 
     func connect() async {
         save()
-        guard let url = URL(string: base + "/api/status") else {
-            message = "Adresse invalide"
+        let cleanHost = host.trimmingCharacters(in: .whitespaces)
+        guard !cleanHost.isEmpty else {
+            message = "Indiquez l’adresse du téléphone (IP ou droiddesk.local)"
             return
         }
-        var req = URLRequest(url: url)
-        req.addValue(token, forKey: "X-DroidDesk-Token")
-        do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
-            guard code == 200 else {
-                connected = false
-                message = "Token refusé ou serveur injoignable (HTTP \(code))"
+        let candidates = [("https", "8443"), ("http", "8080")]
+        for (scheme, port) in candidates {
+            let candidateBase = "\(scheme)://\(cleanHost):\(port)"
+            if await tryConnect(base: candidateBase) {
+                base = candidateBase
+                connected = true
+                message = ""
+                await loadApps()
+                await loadFiles()
                 return
             }
+        }
+        connected = false
+        message = "Connexion impossible (essayé https://\(cleanHost):8443 puis http://\(cleanHost):8080). Vérifiez le Wi-Fi, le token et le pare-feu."
+    }
+
+    private func tryConnect(base: String) async -> Bool {
+        guard let url = URL(string: base + "/api/status") else { return false }
+        var req = URLRequest(url: url)
+        req.addValue(token, forKey: "X-DroidDesk-Token")
+        req.timeoutInterval = 6
+        do {
+            let (data, resp) = try await session.data(for: req)
+            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { return false }
             let s = try JSONDecoder().decode(StatusResponse.self, from: data)
             statusText = "Écrans externes : \(s.displays.joined(separator: ", ")) — \(s.sessionCount) fenêtre(s) en session"
-            connected = true
-            message = ""
-            await loadApps()
-            await loadFiles()
+            return true
         } catch {
-            connected = false
-            message = "Connexion impossible : \(error.localizedDescription)"
+            return false
         }
     }
 
@@ -75,7 +99,7 @@ final class WebClient: ObservableObject {
         guard let url = URL(string: base + "/api/apps") else { return }
         var req = URLRequest(url: url)
         req.addValue(token, forKey: "X-DroidDesk-Token")
-        if let (data, _) = try? await URLSession.shared.data(for: req),
+        if let (data, _) = try? await session.data(for: req),
            let list = try? JSONDecoder().decode([AppEntry].self, from: data) {
             apps = list
         }
@@ -88,7 +112,7 @@ final class WebClient: ObservableObject {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.addValue(token, forKey: "X-DroidDesk-Token")
-        _ = try? await URLSession.shared.data(for: req)
+        _ = try? await session.data(for: req)
         message = "Lancement demandé"
     }
 
@@ -96,7 +120,7 @@ final class WebClient: ObservableObject {
         guard let url = URL(string: base + "/api/files") else { return }
         var req = URLRequest(url: url)
         req.addValue(token, forKey: "X-DroidDesk-Token")
-        if let (data, _) = try? await URLSession.shared.data(for: req),
+        if let (data, _) = try? await session.data(for: req),
            let list = try? JSONDecoder().decode([FileEntry].self, from: data) {
             files = list
         }
@@ -106,11 +130,11 @@ final class WebClient: ObservableObject {
         var comps = URLComponents(string: base + "/api/file")
         comps?.queryItems = [
             URLQueryItem(name: "uri", value: f.uri),
-            URLQueryItem(name: "token", value: token)
+            URLQueryItem(name: "t", value: token)
         ]
         guard let url = comps?.url else { return nil }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, _) = try await session.data(from: url)
             let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(f.name)
             try data.write(to: tmp)
             return tmp

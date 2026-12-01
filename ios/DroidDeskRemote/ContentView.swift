@@ -10,12 +10,10 @@ struct ContentView: View {
             if !client.connected {
                 Form {
                     Section("Connexion au téléphone Android") {
-                        TextField("Adresse IP (ex. 192.168.1.42)", text: $client.host)
+                        TextField("Adresse du téléphone (IP ou droiddesk.local)", text: $client.host)
                             .keyboardType(.numbersAndPunctuation)
                             .autocapitalization(.none)
-                        TextField("Port", text: $client.port)
-                            .keyboardType(.numberPad)
-                        SecureField("Token (affiché dans DroidDesk)", text: $client.token)
+                        SecureField("Token court (affiché dans DroidDesk)", text: $client.token)
                             .autocapitalization(.none)
                         Button("Se connecter") {
                             Task { await client.connect() }
@@ -26,7 +24,7 @@ struct ContentView: View {
                         }
                     }
                     Section {
-                        Text("Sur le téléphone Android : ouvrez DroidDesk, activez « Accès web depuis un PC », même Wi-Fi, puis copiez l'URL et le token ici.")
+                        Text("Sur le téléphone Android : ouvrez DroidDesk, activez « Accès web depuis un PC », même Wi-Fi. L'app essaie automatiquement https://…:8443 (certificat auto-signé accepté) puis http://…:8080. Copiez ici l'adresse (IP ou droiddesk.local) et le token court.")
                     }
                 }
                 .navigationTitle("DroidDesk Remote")
