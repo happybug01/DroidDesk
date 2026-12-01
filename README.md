@@ -51,6 +51,21 @@ La mise à jour peut aussi se faire **depuis l'app** : bouton « Vérifier les m
 Aucune permission spéciale, aucun root : DroidDesk n'utilise que des API publiques Android
 (`DisplayManager`, `ActivityOptions.setLaunchDisplayId()`, fenêtres freeform sur écran secondaire).
 
+## Publier une release (CI automatique)
+
+La CI (`.github/workflows/release.yml`) construit et signe l'APK à chaque **tag** :
+
+```bash
+git tag v0.7.0
+git push origin v0.7.0
+```
+
+→ GitHub Actions : installe JDK 17 + SDK 35 + Gradle 8.10.2, build `:app:assembleRelease`
+signé avec `release/droiddesk-release.jks` (même clé que toutes les releases, obligatoire
+pour les mises à jour), vérifie la signature (`apksigner`), puis **commit automatiquement
+sur `main`** : `apk/app-release-v0.7.0.apk` + `version.json` mis à jour → les utilisateurs
+voient « Mise à jour disponible » dans l'app. L'APK est aussi uploadé en artifact du run.
+
 ## Compilation depuis les sources
 
 Ouvrez le projet dans **Android Studio**, ou en ligne de commande avec un JDK 17 + SDK Android 35 :
