@@ -1,6 +1,6 @@
 {
-  "versionName": "0.6.1",
-  "versionCode": 8,
-  "apk": "https://github.com/happybug01/DroidDesk/raw/main/apk/app-release-v0.6.1.apk",
-  "notes": "v0.6.1 : la carte 'Mises a jour' affiche desormais 'Version actuelle : vX' en haut, puis le bouton 'Rechercher les mises a jour', puis le resultat (derniere version / a jour / mise a jour dispo)"
+  "versionName": "0.6.2",
+  "versionCode": 9,
+  "apk": "https://github.com/happybug01/DroidDesk/raw/main/apk/app-release-v0.6.2.apk",
+  "notes": "v0.6.2 : liens web encore plus courts - mDNS 'dd' + token dans le chemin : https://dd.local:8443/CODE (HTTP secours : http://dd.local:8080/CODE)"
 }

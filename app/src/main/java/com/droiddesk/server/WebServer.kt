@@ -30,7 +30,7 @@ object WebServer {
 
     private const val DEFAULT_PORT = 8080
     private const val DEFAULT_HTTPS_PORT = 8443
-    private const val MDNS_NAME = "droiddesk"
+    private const val MDNS_NAME = "dd"
     private const val KEYSTORE_PASSWORD = "droiddesk"
 
     @Volatile
@@ -81,14 +81,14 @@ object WebServer {
         val addresses = collectAddresses()
         urls = buildList {
             if (httpsSocket != null) {
-                add("https://$MDNS_NAME.local:$httpsPort/?t=$token")
+                add("https://$MDNS_NAME.local:$httpsPort/$token")
             }
             if (httpSocket != null) {
-                add("http://$MDNS_NAME.local:$httpPort/?t=$token")
+                add("http://$MDNS_NAME.local:$httpPort/$token")
             }
             addresses.forEach { a ->
-                if (httpsSocket != null) add("https://${a.hostAddress}:$httpsPort/?t=$token")
-                if (httpSocket != null) add("http://${a.hostAddress}:$httpPort/?t=$token")
+                if (httpsSocket != null) add("https://${a.hostAddress}:$httpsPort/$token")
+                if (httpSocket != null) add("http://${a.hostAddress}:$httpPort/$token")
             }
         }
         url = urls.first()
@@ -154,7 +154,7 @@ object WebServer {
                 override fun onUnregistrationFailed(info: NsdServiceInfo, errorCode: Int) {}
             }
             val info = NsdServiceInfo().apply {
-                serviceName = "DroidDesk"
+                serviceName = "dd"
                 serviceType = "_http._tcp."
                 this.port = port
             }
@@ -242,7 +242,10 @@ object WebServer {
         val qIndex = rawTarget.indexOf('?')
         val path = if (qIndex >= 0) rawTarget.substring(0, qIndex) else rawTarget
         val query = parseQuery(if (qIndex >= 0) rawTarget.substring(qIndex + 1) else "")
-        val qToken = query["token"] ?: query["t"]
+        var qToken = query["token"] ?: query["t"]
+        if (qToken == null && path.startsWith("/") && path.substring(1) == token) {
+            qToken = token
+        }
         if (qToken != token && headers["x-droiddesk-token"] != token) {
             respond(client, 401, "text/plain; charset=utf-8", "unauthorized".toByteArray())
             return
