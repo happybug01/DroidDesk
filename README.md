@@ -1,5 +1,9 @@
 # DroidDesk — un vrai bureau externe pour **n'importe quel** Android
 
+> **Bureau façon DeX pour tout Android, sans root** : écran USB-C/HDMI + clavier/souris = vrai bureau
+> (multi-fenêtres, barre des tâches, navigateur, fichiers, mode Jeux manette, accès web depuis un PC).
+> Gratuit & open-source (MIT) — APK signés prêts à installer dans [`apk/`](apk/).
+
 Samsung a DeX, Google a le mode bureau des Pixel récents… et les autres ? **DroidDesk** apporte
 l'expérience « écran + clavier + souris = PC » à n'importe quel téléphone Android, **sans root**.
 
