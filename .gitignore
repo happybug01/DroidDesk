@@ -8,3 +8,10 @@ local.properties
 captures/
 .externalNativeBuild/
 .cxx/
+
+# secrets / clés de signature (JAMAIS dans le repo)
+*.jks
+*.keystore
+*.p12
+release/*.jks
+.env

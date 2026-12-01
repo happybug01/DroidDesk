@@ -45,12 +45,26 @@ jobs:
           sed -i "s/versionCode = .*/versionCode = $CODE/" app/build.gradle.kts
           sed -i "s/versionName = \".*\"/versionName = \"$TAG\"/" app/build.gradle.kts
 
+      - name: Decoder la cle de signature depuis les secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.DROIDDESK_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "Secret DROIDDESK_KEYSTORE_B64 manquant (voir release/README.md)"
+            exit 1
+          fi
+          mkdir -p release
+          echo "$KEYSTORE_B64" | base64 -d > release/droiddesk-release.jks
+          keytool -list -keystore release/droiddesk-release.jks -storepass "$DROIDDESK_STORE_PASSWORD" -storetype PKCS12 2>/dev/null | head -2 || true
+        env:
+          DROIDDESK_STORE_PASSWORD: ${{ secrets.DROIDDESK_STORE_PASSWORD }}
+
       - name: Build APK release signe
         env:
           DROIDDESK_KEYSTORE: release/droiddesk-release.jks
-          DROIDDESK_STORE_PASSWORD: droiddesk
-          DROIDDESK_KEY_ALIAS: droiddesk
-          DROIDDESK_KEY_PASSWORD: droiddesk
+          DROIDDESK_STORE_PASSWORD: ${{ secrets.DROIDDESK_STORE_PASSWORD }}
+          DROIDDESK_KEY_ALIAS: ${{ secrets.DROIDDESK_KEY_ALIAS }}
+          DROIDDESK_KEY_PASSWORD: ${{ secrets.DROIDDESK_KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --console=plain
 
       - name: Verifier la signature de l'APK
