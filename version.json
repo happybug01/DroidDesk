@@ -1,6 +1,6 @@
 {
-  "versionName": "0.6.0",
-  "versionCode": 7,
-  "apk": "https://github.com/happybug01/DroidDesk/raw/main/apk/app-release-v0.6.0.apk",
-  "notes": "v0.6.0 : serveur web en HTTPS (TLS, certificat auto-signe embarque, port 8443) avec HTTP 8080 en secours — lien court https://droiddesk.local:8443/?t=CODE ; l'app iOS accepte aussi le certificat auto-signe"
+  "versionName": "0.6.1",
+  "versionCode": 8,
+  "apk": "https://github.com/happybug01/DroidDesk/raw/main/apk/app-release-v0.6.1.apk",
+  "notes": "v0.6.1 : la carte 'Mises a jour' affiche desormais 'Version actuelle : vX' en haut, puis le bouton 'Rechercher les mises a jour', puis le resultat (derniere version / a jour / mise a jour dispo)"
 }
