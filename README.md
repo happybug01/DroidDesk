@@ -20,8 +20,8 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 - 🌐 **navigateur léger intégré** (WebView) : barre d'adresse, précédent / suivant / recharger / accueil, barre de progression
 - 🧠 **mémoire de session** : les fenêtres ouvertes, leur position et leur ordre sont enregistrés automatiquement et **restaurés au prochain lancement du bureau**
 - 📁 **explorateur de fichiers intégré** au bureau (deuxième icône du lanceur) : photos, vidéos, musiques, téléchargements — ouvrez-les ou partagez-les d'un clic
-- 🌐 **accès web (PC sur le même Wi-Fi)** : serveur local **HTTPS (TLS, port 8443)** + **HTTP en secours (8080)**, toutes interfaces, protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session. **Liens courts** : `https://droiddesk.local:8443/?t=xxxxxxxx` (mDNS, natif Mac/iPhone/Android ; Windows = IP affichée) ou `http://<IP-wifi>:8080/?t=xxxxxxxx` — token 8 caractères, paramètre court `?t=`
-- 🔒 **Sécurité (v0.6)** : certificat auto-signé embarqué dans l'app (CN=droiddesk.local) ; au 1er accès le navigateur avertit → « Avancé → Continuer » (normal). Le token `?t=` reste obligatoire. Pour un certificat de confiance, passez par un reverse proxy (ex. Caddy). Le HTTP 8080 reste disponible en secours
+- 🌐 **accès web (PC sur le même Wi-Fi)** : serveur local **HTTPS (TLS, port 8443)** + **HTTP en secours (8080)**, toutes interfaces, protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session. **Liens courts** : `https://dd.local:8443/CODE` (mDNS, natif Mac/iPhone/Android ; Windows = IP affichée) ou `http://<IP-wifi>:8080/CODE` — token 8 caractères, paramètre court `?t=`
+- 🔒 **Sécurité (v0.6)** : certificat auto-signé embarqué dans l'app (CN=dd.local) ; au 1er accès le navigateur avertit → « Avancé → Continuer » (normal). Le token `?t=` reste obligatoire. Pour un certificat de confiance, passez par un reverse proxy (ex. Caddy). Le HTTP 8080 reste disponible en secours
 - 🎮 **Mode Jeux « DroidDesk Arcade »** (style SteamOS) : grand carrousel de cartes pour vos jeux (`ApplicationInfo.CATEGORY_GAME`), navigable **à la manette** (D-pad / stick = déplacer, A = jouer, B = quitter) ou au clavier/souris
 - ✨ **Interface retravaillée (v0.4)** : en-tête dégradé avec logo et version, cartes arrondies, boutons icônes, barre des tâches avec liseré, panneau d'accueil en carte, sections dans les réglages
 - 🔄 **Mise à jour en un bouton (v0.4)** : l'app vérifie automatiquement `version.json` sur GitHub au démarrage ; si une version plus récente existe, un bouton **Télécharger et installer** télécharge uniquement le nouvel APK (avec progression) puis ouvre l'installateur système — aucun téléchargement si déjà à jour
@@ -29,14 +29,14 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 
 ## Téléchargement
 
-👉 APK signé prêt à installer (v0.6.1) : [apk/app-release-v0.6.1.apk](apk/app-release-v0.6.1.apk) — installable directement sur le téléphone (activez « sources inconnues »). Anciennes versions : [v0.6.0](apk/app-release-v0.6.0.apk), [v0.5.1](apk/app-release-v0.5.1.apk), [v0.5.0](apk/app-release-v0.5.0.apk), [v0.4.0](apk/app-release-v0.4.0.apk), [v0.3.0](apk/app-release-v0.3.0.apk), [v0.2.0](apk/app-release-v0.2.0.apk).
+👉 APK signé prêt à installer (v0.6.2) : [apk/app-release-v0.6.2.apk](apk/app-release-v0.6.2.apk) — installable directement sur le téléphone (activez « sources inconnues »). Anciennes versions : [v0.6.1](apk/app-release-v0.6.1.apk), [v0.6.0](apk/app-release-v0.6.0.apk), [v0.5.1](apk/app-release-v0.5.1.apk), [v0.5.0](apk/app-release-v0.5.0.apk), [v0.4.0](apk/app-release-v0.4.0.apk), [v0.3.0](apk/app-release-v0.3.0.apk), [v0.2.0](apk/app-release-v0.2.0.apk).
 
 ### Dépannage « accès web depuis un PC » (v0.6)
 - Le téléphone et le PC doivent être sur le **même Wi-Fi** ; couper le **VPN** des deux côtés
 - Sur le routeur, désactiver **« isolation client » / « AP isolation »** (bloque téléphone↔PC)
 - Autoriser les **ports 8443 et 8080** entrants dans le pare-feu du PC
-- Liens : `https://droiddesk.local:8443/?t=CODE` (HTTPS ; avertissement certificat auto-signé au 1er accès → « Continuer ») ou `http://droiddesk.local:8080/?t=CODE` en secours, et les variantes avec l'IP affichée
-- Sur Mac/iPhone, `droiddesk.local` marche sans rien installer ; sur Windows, Bonjour est requis pour `.local`, sinon utilisez l'IP affichée dans l'app
+- Liens : `https://dd.local:8443/CODE` (HTTPS ; avertissement certificat auto-signé au 1er accès → « Continuer ») ou `http://dd.local:8080/CODE` en secours, et les variantes avec l'IP affichée
+- Sur Mac/iPhone, `dd.local` marche sans rien installer ; sur Windows, Bonjour est requis pour `.local`, sinon utilisez l'IP affichée dans l'app
 - Le token est dans l'URL (`?t=`) : ne le partagez pas
 
 La mise à jour peut aussi se faire **depuis l'app** : bouton « Vérifier les mises à jour » (vérification auto au lancement), téléchargement automatique du nouvel APK si besoin, puis installateur système. La version installée est affichée dans l'en-tête, et la carte « Mises à jour » compare **installée vs dernière version connue** (ex. « Installée : v0.5.0 · Dernière : v0.5.1 — à jour ✓ »).
@@ -61,10 +61,14 @@ git push origin v0.7.0
 ```
 
 → GitHub Actions : installe JDK 17 + SDK 35 + Gradle 8.10.2, build `:app:assembleRelease`
-signé avec `release/droiddesk-release.jks` (même clé que toutes les releases, obligatoire
-pour les mises à jour), vérifie la signature (`apksigner`), puis **commit automatiquement
-sur `main`** : `apk/app-release-v0.7.0.apk` + `version.json` mis à jour → les utilisateurs
-voient « Mise à jour disponible » dans l'app. L'APK est aussi uploadé en artifact du run.
+signé avec la **clé de signature stockée en secret Actions** (`DROIDDESK_KEYSTORE_B64` + mots de
+passe — voir `release/README.md` ; la clé n'est plus dans le repo, elle est gitignorée), vérifie
+la signature (`apksigner`), puis **commit automatiquement sur `main`** : `apk/app-release-v0.7.0.apk`
++ `version.json` mis à jour → les utilisateurs voient « Mise à jour disponible » dans l'app.
+L'APK est aussi uploadé en artifact du run.
+
+⚠️ Le dépôt doit rester **public** pour que la mise à jour en un bouton fonctionne
+(`raw.githubusercontent.com` exige une authentification sur un dépôt privé).
 
 ## Compilation depuis les sources
 
