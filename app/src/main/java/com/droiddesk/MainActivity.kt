@@ -136,10 +136,18 @@ class MainActivity : AppCompatActivity() {
                 updateStatusText.text = getString(R.string.update_check_failed)
                 updateButton.text = getString(R.string.update_check)
             } else if (rel.versionCode > UpdateChecker.currentVersionCode(this@MainActivity)) {
-                updateStatusText.text = getString(R.string.update_available, rel.versionName)
+                updateStatusText.text = getString(
+                    R.string.update_available_versions,
+                    UpdateChecker.currentVersionName(this@MainActivity),
+                    rel.versionName
+                )
                 updateButton.text = getString(R.string.update_install)
             } else {
-                updateStatusText.text = getString(R.string.update_up_to_date)
+                updateStatusText.text = getString(
+                    R.string.update_up_to_date_versions,
+                    UpdateChecker.currentVersionName(this@MainActivity),
+                    rel.versionName
+                )
                 updateButton.text = getString(R.string.update_check)
             }
         }

@@ -57,6 +57,8 @@
     <string name="update_check_failed">Vérification impossible (hors ligne ?) — réessayez</string>
     <string name="update_available">Mise à jour disponible : v%1$s ✨</string>
     <string name="update_up_to_date">Application à jour ✓</string>
+    <string name="update_available_versions">Installée : v%1$s · Mise à jour : v%2$s ✨</string>
+    <string name="update_up_to_date_versions">Installée : v%1$s · Dernière : v%2$s — à jour ✓</string>
     <string name="update_install">Télécharger et installer</string>
     <string name="update_downloading">Téléchargement de l’APK… %1$d %%</string>
     <string name="update_ready">APK téléchargé — installation lancée</string>
