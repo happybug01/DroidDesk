@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webToggleButton: Button
     private lateinit var webUrlText: TextView
     private lateinit var versionText: TextView
+    private lateinit var currentVersionText: TextView
     private lateinit var updateStatusText: TextView
     private lateinit var updateButton: Button
 
@@ -58,10 +59,12 @@ class MainActivity : AppCompatActivity() {
         webToggleButton = findViewById(R.id.web_toggle_button)
         webUrlText = findViewById(R.id.web_url_text)
         versionText = findViewById(R.id.version_text)
+        currentVersionText = findViewById(R.id.current_version_text)
         updateStatusText = findViewById(R.id.update_status_text)
         updateButton = findViewById(R.id.update_button)
 
         versionText.text = getString(R.string.version_installed, UpdateChecker.currentVersionName(this))
+        currentVersionText.text = getString(R.string.update_current_version, UpdateChecker.currentVersionName(this))
 
         actionButton.setOnClickListener { launchDesktopOnFirstDisplay() }
         findViewById<Button>(R.id.local_desktop_button).setOnClickListener {
@@ -134,7 +137,7 @@ class MainActivity : AppCompatActivity() {
             latestRelease = rel
             if (rel == null) {
                 updateStatusText.text = getString(R.string.update_check_failed)
-                updateButton.text = getString(R.string.update_check)
+                updateButton.text = getString(R.string.update_search)
             } else if (rel.versionCode > UpdateChecker.currentVersionCode(this@MainActivity)) {
                 updateStatusText.text = getString(
                     R.string.update_available_versions,
@@ -148,7 +151,7 @@ class MainActivity : AppCompatActivity() {
                     UpdateChecker.currentVersionName(this@MainActivity),
                     rel.versionName
                 )
-                updateButton.text = getString(R.string.update_check)
+                updateButton.text = getString(R.string.update_search)
             }
         }
     }

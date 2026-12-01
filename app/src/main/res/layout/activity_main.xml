@@ -93,12 +93,13 @@
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/update_status_text"
+                        android:id="@+id/current_version_text"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textColor="@color/text_primary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/update_button"
@@ -106,8 +107,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/update_check"
+                        android:text="@string/update_search"
                         app:icon="@drawable/ic_reload" />
+
+                    <TextView
+                        android:id="@+id/update_status_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

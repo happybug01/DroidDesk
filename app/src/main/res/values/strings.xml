@@ -53,6 +53,8 @@
     <string name="version_installed">Version installée : %1$s</string>
     <string name="update_title">Mises à jour</string>
     <string name="update_check">Vérifier les mises à jour</string>
+    <string name="update_search">Rechercher les mises à jour</string>
+    <string name="update_current_version">Version actuelle : v%1$s</string>
     <string name="update_checking">Vérification des mises à jour…</string>
     <string name="update_check_failed">Vérification impossible (hors ligne ?) — réessayez</string>
     <string name="update_available">Mise à jour disponible : v%1$s ✨</string>
