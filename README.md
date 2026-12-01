@@ -20,7 +20,7 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 - 🌐 **navigateur léger intégré** (WebView) : barre d'adresse, précédent / suivant / recharger / accueil, barre de progression
 - 🧠 **mémoire de session** : les fenêtres ouvertes, leur position et leur ordre sont enregistrés automatiquement et **restaurés au prochain lancement du bureau**
 - 📁 **explorateur de fichiers intégré** au bureau (deuxième icône du lanceur) : photos, vidéos, musiques, téléchargements — ouvrez-les ou partagez-les d'un clic
-- 🌐 **accès web (PC sur le même Wi-Fi)** : serveur HTTP local protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session
+- 🌐 **accès web (PC sur le même Wi-Fi)** : serveur HTTP local (toutes interfaces, port 8080+) protégé par token — page web avec liste des fichiers (téléchargement / envoi vers Téléchargements), lancement d'applis et statut de la session. **Liens courts (v0.5)** : `http://droiddesk.local:8080/?t=xxxxxxxx` (mDNS, fonctionne nativement sur Mac/iPhone/Android ; sur Windows utiliser l'IP affichée) ou `http://<IP-wifi>:8080/?t=xxxxxxxx` — token réduit à 8 caractères, paramètre court `?t=`
 - 🎮 **Mode Jeux « DroidDesk Arcade »** (style SteamOS) : grand carrousel de cartes pour vos jeux (`ApplicationInfo.CATEGORY_GAME`), navigable **à la manette** (D-pad / stick = déplacer, A = jouer, B = quitter) ou au clavier/souris
 - ✨ **Interface retravaillée (v0.4)** : en-tête dégradé avec logo et version, cartes arrondies, boutons icônes, barre des tâches avec liseré, panneau d'accueil en carte, sections dans les réglages
 - 🔄 **Mise à jour en un bouton (v0.4)** : l'app vérifie automatiquement `version.json` sur GitHub au démarrage ; si une version plus récente existe, un bouton **Télécharger et installer** télécharge uniquement le nouvel APK (avec progression) puis ouvre l'installateur système — aucun téléchargement si déjà à jour
@@ -28,9 +28,16 @@ souris : DroidDesk détecte l'écran et ouvre automatiquement un **bureau comple
 
 ## Téléchargement
 
-👉 APK signé prêt à installer (v0.4.0) : [apk/app-release-v0.4.0.apk](apk/app-release-v0.4.0.apk) — installable directement sur le téléphone (activez « sources inconnues »). Anciennes versions : [v0.3.0](apk/app-release-v0.3.0.apk), [v0.2.0](apk/app-release-v0.2.0.apk).
+👉 APK signé prêt à installer (v0.5.1) : [apk/app-release-v0.5.1.apk](apk/app-release-v0.5.1.apk) — installable directement sur le téléphone (activez « sources inconnues »). Anciennes versions : [v0.5.0](apk/app-release-v0.5.0.apk), [v0.4.0](apk/app-release-v0.4.0.apk), [v0.3.0](apk/app-release-v0.3.0.apk), [v0.2.0](apk/app-release-v0.2.0.apk).
 
-La mise à jour peut aussi se faire **depuis l'app** : bouton « Vérifier les mises à jour » (vérification auto au lancement), téléchargement automatique du nouvel APK si besoin, puis installateur système.
+### Dépannage « accès web depuis un PC » (v0.5)
+- Le téléphone et le PC doivent être sur le **même Wi-Fi** ; couper le **VPN** des deux côtés
+- Sur le routeur, désactiver **« isolation client » / « AP isolation »** (bloque téléphone↔PC)
+- Autoriser le **port 8080** entrant dans le pare-feu du PC
+- Sur Mac/iPhone, l'adresse courte `http://droiddesk.local:8080/?t=CODE` marche sans rien installer ; sur Windows, Bonjour est requis pour `.local`, sinon utilisez l'IP affichée dans l'app
+- Le token est dans l'URL (`?t=`) : ne le partagez pas
+
+La mise à jour peut aussi se faire **depuis l'app** : bouton « Vérifier les mises à jour » (vérification auto au lancement), téléchargement automatique du nouvel APK si besoin, puis installateur système. La version installée est affichée dans l'en-tête, et la carte « Mises à jour » compare **installée vs dernière version connue** (ex. « Installée : v0.5.0 · Dernière : v0.5.1 — à jour ✓ »).
 
 ## Prérequis
 

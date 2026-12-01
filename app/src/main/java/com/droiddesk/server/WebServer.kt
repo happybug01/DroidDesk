@@ -7,6 +7,7 @@ import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import com.droiddesk.R
 import com.droiddesk.display.DisplayMonitor
 import com.droiddesk.session.SessionRepository
 import com.droiddesk.util.AppList
@@ -21,11 +22,16 @@ import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
+import java.security.KeyStore
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
 
 object WebServer {
 
     private const val DEFAULT_PORT = 8080
+    private const val DEFAULT_HTTPS_PORT = 8443
     private const val MDNS_NAME = "droiddesk"
+    private const val KEYSTORE_PASSWORD = "droiddesk"
 
     @Volatile
     var running: Boolean = false
@@ -39,35 +45,78 @@ object WebServer {
     var urls: List<String> = emptyList()
         private set
 
-    private var serverSocket: ServerSocket? = null
-    private var acceptThread: Thread? = null
+    private val sockets = mutableListOf<ServerSocket>()
     private var nsdManager: NsdManager? = null
     private var registrationListener: NsdManager.RegistrationListener? = null
 
     fun start(context: Context, token: String) {
         if (running) return
         val app = context.applicationContext
-        var socket: ServerSocket? = null
-        var port = DEFAULT_PORT
-        while (socket == null && port < DEFAULT_PORT + 10) {
+        val any = InetAddress.getByName("0.0.0.0")
+        var httpSocket: ServerSocket? = null
+        var httpPort = DEFAULT_PORT
+        while (httpSocket == null && httpPort < DEFAULT_PORT + 10) {
             try {
-                socket = ServerSocket(port, 50, InetAddress.getByName("0.0.0.0"))
+                httpSocket = ServerSocket(httpPort, 50, any)
             } catch (_: Exception) {
-                port++
+                httpPort++
             }
         }
-        if (socket == null) return
-        serverSocket = socket
+        val sslCtx = sslContext(app)
+        var httpsSocket: ServerSocket? = null
+        var httpsPort = DEFAULT_HTTPS_PORT
+        if (sslCtx != null) {
+            while (httpsSocket == null && httpsPort < DEFAULT_HTTPS_PORT + 10) {
+                try {
+                    httpsSocket = sslCtx.serverSocketFactory.createServerSocket(httpsPort, 50, any)
+                } catch (_: Exception) {
+                    httpsPort++
+                }
+            }
+        }
+        if (httpSocket == null && httpsSocket == null) return
+        httpSocket?.let { sockets.add(it) }
+        httpsSocket?.let { sockets.add(it) }
         running = true
-        val actualPort = socket.localPort
         val addresses = collectAddresses()
         urls = buildList {
-            add("http://$MDNS_NAME.local:$actualPort/?t=$token")
-            addresses.forEach { add("http://${it.hostAddress}:$actualPort/?t=$token") }
+            if (httpsSocket != null) {
+                add("https://$MDNS_NAME.local:$httpsPort/?t=$token")
+            }
+            if (httpSocket != null) {
+                add("http://$MDNS_NAME.local:$httpPort/?t=$token")
+            }
+            addresses.forEach { a ->
+                if (httpsSocket != null) add("https://${a.hostAddress}:$httpsPort/?t=$token")
+                if (httpSocket != null) add("http://${a.hostAddress}:$httpPort/?t=$token")
+            }
         }
         url = urls.first()
-        registerMdns(app, actualPort)
-        acceptThread = Thread {
+        registerMdns(app, httpsSocket?.localPort ?: httpSocket!!.localPort)
+        sockets.forEach { socket -> acceptLoop(socket, app, token) }
+    }
+
+    fun stop() {
+        running = false
+        try {
+            registrationListener?.let { nsdManager?.unregisterService(it) }
+        } catch (_: Exception) {
+        }
+        nsdManager = null
+        registrationListener = null
+        sockets.forEach {
+            try {
+                it.close()
+            } catch (_: Exception) {
+            }
+        }
+        sockets.clear()
+        url = null
+        urls = emptyList()
+    }
+
+    private fun acceptLoop(socket: ServerSocket, app: Context, token: String) {
+        Thread {
             while (running) {
                 try {
                     val client = socket.accept()
@@ -79,21 +128,20 @@ object WebServer {
         }.apply { isDaemon = true; start() }
     }
 
-    fun stop() {
-        running = false
-        try {
-            registrationListener?.let { nsdManager?.unregisterService(it) }
+    private fun sslContext(context: Context): SSLContext? {
+        return try {
+            val ks = KeyStore.getInstance("PKCS12")
+            context.resources.openRawResource(R.raw.droiddesk).use {
+                ks.load(it, KEYSTORE_PASSWORD.toCharArray())
+            }
+            val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
+            kmf.init(ks, KEYSTORE_PASSWORD.toCharArray())
+            val ctx = SSLContext.getInstance("TLS")
+            ctx.init(kmf.keyManagers, null, null)
+            ctx
         } catch (_: Exception) {
+            null
         }
-        nsdManager = null
-        registrationListener = null
-        try {
-            serverSocket?.close()
-        } catch (_: Exception) {
-        }
-        serverSocket = null
-        url = null
-        urls = emptyList()
     }
 
     private fun registerMdns(context: Context, port: Int) {
