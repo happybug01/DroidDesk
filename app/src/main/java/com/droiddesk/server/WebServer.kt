@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.hardware.display.DisplayManager
 import android.net.Uri
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
 import com.droiddesk.display.DisplayMonitor
 import com.droiddesk.session.SessionRepository
 import com.droiddesk.util.AppList
@@ -23,6 +25,7 @@ import java.net.URLDecoder
 object WebServer {
 
     private const val DEFAULT_PORT = 8080
+    private const val MDNS_NAME = "droiddesk"
 
     @Volatile
     var running: Boolean = false
@@ -32,18 +35,23 @@ object WebServer {
     var url: String? = null
         private set
 
+    @Volatile
+    var urls: List<String> = emptyList()
+        private set
+
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
+    private var nsdManager: NsdManager? = null
+    private var registrationListener: NsdManager.RegistrationListener? = null
 
     fun start(context: Context, token: String) {
         if (running) return
         val app = context.applicationContext
-        val address = pickAddress()
         var socket: ServerSocket? = null
         var port = DEFAULT_PORT
         while (socket == null && port < DEFAULT_PORT + 10) {
             try {
-                socket = ServerSocket(port, 50, address)
+                socket = ServerSocket(port, 50, InetAddress.getByName("0.0.0.0"))
             } catch (_: Exception) {
                 port++
             }
@@ -51,7 +59,14 @@ object WebServer {
         if (socket == null) return
         serverSocket = socket
         running = true
-        url = "http://${address.hostAddress}:$port/?token=$token"
+        val actualPort = socket.localPort
+        val addresses = collectAddresses()
+        urls = buildList {
+            add("http://$MDNS_NAME.local:$actualPort/?t=$token")
+            addresses.forEach { add("http://${it.hostAddress}:$actualPort/?t=$token") }
+        }
+        url = urls.first()
+        registerMdns(app, actualPort)
         acceptThread = Thread {
             while (running) {
                 try {
@@ -67,16 +82,44 @@ object WebServer {
     fun stop() {
         running = false
         try {
+            registrationListener?.let { nsdManager?.unregisterService(it) }
+        } catch (_: Exception) {
+        }
+        nsdManager = null
+        registrationListener = null
+        try {
             serverSocket?.close()
         } catch (_: Exception) {
         }
         serverSocket = null
         url = null
+        urls = emptyList()
     }
 
-    private fun pickAddress(): InetAddress {
-        val candidates = mutableListOf<InetAddress>()
-        var wifi: InetAddress? = null
+    private fun registerMdns(context: Context, port: Int) {
+        try {
+            val nsd = context.getSystemService(NsdManager::class.java) ?: return
+            val listener = object : NsdManager.RegistrationListener {
+                override fun onServiceRegistered(info: NsdServiceInfo) {}
+                override fun onRegistrationFailed(info: NsdServiceInfo, errorCode: Int) {}
+                override fun onServiceUnregistered(info: NsdServiceInfo) {}
+                override fun onUnregistrationFailed(info: NsdServiceInfo, errorCode: Int) {}
+            }
+            val info = NsdServiceInfo().apply {
+                serviceName = "DroidDesk"
+                serviceType = "_http._tcp."
+                this.port = port
+            }
+            nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
+            nsdManager = nsd
+            registrationListener = listener
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun collectAddresses(): List<InetAddress> {
+        val wifi = mutableListOf<InetAddress>()
+        val others = mutableListOf<InetAddress>()
         try {
             val interfaces = NetworkInterface.getNetworkInterfaces()
             while (interfaces.hasMoreElements()) {
@@ -86,16 +129,17 @@ object WebServer {
                 while (addrs.hasMoreElements()) {
                     val a = addrs.nextElement()
                     if (!a.isLoopbackAddress && a is Inet4Address) {
-                        candidates.add(a)
                         if (n.name.contains("wlan", ignoreCase = true) || n.name.contains("ap", ignoreCase = true)) {
-                            wifi = a
+                            wifi.add(a)
+                        } else {
+                            others.add(a)
                         }
                     }
                 }
             }
         } catch (_: Exception) {
         }
-        return wifi ?: candidates.firstOrNull() ?: InetAddress.getLoopbackAddress()
+        return wifi + others
     }
 
     private fun handleSafely(client: Socket, app: Context, token: String) {
@@ -150,7 +194,8 @@ object WebServer {
         val qIndex = rawTarget.indexOf('?')
         val path = if (qIndex >= 0) rawTarget.substring(0, qIndex) else rawTarget
         val query = parseQuery(if (qIndex >= 0) rawTarget.substring(qIndex + 1) else "")
-        if (query["token"] != token && headers["x-droiddesk-token"] != token) {
+        val qToken = query["token"] ?: query["t"]
+        if (qToken != token && headers["x-droiddesk-token"] != token) {
             respond(client, 401, "text/plain; charset=utf-8", "unauthorized".toByteArray())
             return
         }
@@ -172,6 +217,7 @@ object WebServer {
                 }
                 val status = JSONObject().apply {
                     put("url", url ?: "")
+                    put("urls", JSONArray(urls))
                     put("displays", JSONArray(displays))
                     put("sessionCount", sessionCount)
                 }
@@ -379,7 +425,7 @@ async function loadFiles(){
     const td2=document.createElement('td');td2.textContent=fmt(x.size);
     const td3=document.createElement('td');
     const a=document.createElement('a');a.textContent='télécharger';
-    a.href='/api/file?uri='+encodeURIComponent(x.uri)+'&token='+TOKEN;
+    a.href='/api/file?uri='+encodeURIComponent(x.uri)+'&t='+TOKEN;
     td3.appendChild(a);
     tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);
     tb.appendChild(tr);
@@ -388,7 +434,7 @@ async function loadFiles(){
 async function upload(){
   const f=document.getElementById('upfile').files[0];if(!f)return;
   document.getElementById('upmsg').textContent='Envoi en cours…';
-  const r=await fetch('/api/upload?name='+encodeURIComponent(f.name)+'&token='+TOKEN,{method:'POST',headers:H,body:f});
+  const r=await fetch('/api/upload?name='+encodeURIComponent(f.name)+'&t='+TOKEN,{method:'POST',headers:H,body:f});
   const res=await r.json();
   document.getElementById('upmsg').textContent=res.ok?'Envoyé dans Téléchargements.':'Erreur d\'envoi';
   loadFiles();
