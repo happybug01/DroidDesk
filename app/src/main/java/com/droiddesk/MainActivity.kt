@@ -207,7 +207,7 @@ class MainActivity : AppCompatActivity() {
 
         if (WebServer.running) {
             webToggleButton.text = getString(R.string.web_stop)
-            webUrlText.text = WebServer.url
+            webUrlText.text = WebServer.urls.joinToString("\n")
         } else {
             webToggleButton.text = getString(R.string.web_start)
             webUrlText.text = getString(R.string.web_disabled)

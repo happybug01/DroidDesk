@@ -191,7 +191,16 @@
                         android:text="@string/web_disabled"
                         android:textColor="@color/text_primary"
                         android:textIsSelectable="true"
-                        android:textSize="13sp" />
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/web_troubleshoot"
+                        android:textColor="#666666"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

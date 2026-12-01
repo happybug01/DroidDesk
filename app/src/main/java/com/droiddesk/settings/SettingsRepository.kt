@@ -52,7 +52,7 @@ class SettingsRepository(context: Context) {
     suspend fun ensureWebToken(): String {
         val current = webToken.first()
         if (current.isNotEmpty()) return current
-        val token = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16)
+        val token = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 8)
         dataStore.edit { it[WEB_TOKEN] = token }
         return token
     }
